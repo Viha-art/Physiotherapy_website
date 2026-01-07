@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login & Register with 2SV</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: Arial, sans-serif;
+      background: #e1d9d7;
+      position: relative;
+    }
+    body::before {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 200px;
+      background: linear-gradient(to right, #216e6a, #96e6a1);
+      clip-path: ellipse(75% 100% at 50% 100%);
+      z-index: -1;
+    }
+    .container {
+      padding: 30px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      text-align: center;
+      width: 320px;
+      margin: 10px;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #3b82f6;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: background 0.3s;
+    }
+    button:hover:not(:disabled) {
+      background: #2563eb;
+    }
+    button:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+    .toggle {
+      text-align: center;
+      margin-top: 15px;
+    }
+    .toggle a {
+      color: #3b82f6;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .toggle a:hover {
+      text-decoration: underline;
+    }
+    .status-message {
+        margin: 10px 0;
+        padding: 10px;
+        border-radius: 6px;
+        font-size: 0.9em;
+    }
+    .status-success {
+        background-color: #d1fae5;
+        color: #065f46;
+    }
+    .status-error {
+        background-color: #fee2e2;
+        color: #991b1b;
+    }
+    .otp-resend-info {
+        font-size: 0.85em;
+        color: #555;
+        margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="loginForm">
+    <h2>Login</h2>
+    <div id="login_status" class="status-message" style="display:none;"></div>
+    <input type="email" id="login_email" placeholder="Email Address" required>
+    <input type="password" id="login_password" placeholder="Password" required>
+    <button onclick="attemptLogin()">Login</button>
+    <div class="toggle">
+      Don’t have an account? <a href="#" onclick="showRegister()">Sign Up</a>
+    </div>
+  </div>
+
+  <div class="container" id="registerForm" style="display:none;">
+    <h2>Register</h2>
+    <div id="register_status" class="status-message" style="display:none;"></div>
+    <input type="text" id="reg_name" placeholder="Full Name" required>
+    <input type="email" id="reg_email" placeholder="Email Address" required>
+    <input type="password" id="reg_password" placeholder="Password" required>
+    <input type="password" id="reg_confirm_password" placeholder="Confirm Password" required>
+    <button onclick="handleRegistration()">Register</button>
+    <div class="toggle">
+      Already have an account? <a href="#" onclick="showLogin()">Login</a>
+    </div>
+  </div>
+
+  <div class="container" id="otpForm" style="display:none;">
+    <h2>Two-Step Verification</h2>
+    <div id="otp_status" class="status-message" style="display:none;"></div>
+    <p style="font-size: 0.9em; color: #555;">An OTP has been sent to your email address. Please enter it below.</p>
+    <input type="tel" id="otp_input" placeholder="Enter 6-Digit OTP" required maxlength="6" autocomplete="off">
+    <button onclick="verifyOtp()">Verify Code</button>
+    <div class="toggle">
+      <div class="otp-resend-info" id="resend_info">Didn't receive a code?</div>
+      <a href="#" id="resend_link" onclick="resendOtp()">Resend OTP</a>
+    </div>
+  </div>
+
+  <script>
+    let resendTimer = null;
+    let countdownTime = 60; // 60 seconds
+
+    // --- Utility Functions ---
+    function setStatus(id, message, type) {
+        const element = document.getElementById(id);
+        element.textContent = message;
+        element.className = `status-message status-${type}`;
+        element.style.display = 'block';
+    }
+
+    function clearStatus(id) {
+        document.getElementById(id).style.display = 'none';
+    }
+
+    function startResendTimer() {
+        const resendLink = document.getElementById('resend_link');
+        const resendInfo = document.getElementById('resend_info');
+        let timeLeft = countdownTime;
+
+        // Disable link and clear any existing timer
+        resendLink.style.pointerEvents = 'none';
+        resendLink.style.color = '#9ca3af'; 
+        if (resendTimer) clearInterval(resendTimer);
+
+        resendTimer = setInterval(() => {
+            if (timeLeft <= 0) {
+                clearInterval(resendTimer);
+                resendLink.style.pointerEvents = 'auto'; 
+                resendLink.style.color = '#3b82f6';
+                resendInfo.innerHTML = "Didn't receive a code?";
+                resendLink.textContent = "Resend OTP";
+            } else {
+                resendLink.textContent = `Resend in ${timeLeft}s`;
+                resendInfo.innerHTML = "Wait for the timer to reset.";
+                timeLeft -= 1;
+            }
+        }, 1000);
+    }
+
+    // --- Form Visibility Functions ---
+    function showRegister() {
+      document.getElementById("loginForm").style.display = "none";
+      document.getElementById("otpForm").style.display = "none";
+      document.getElementById("registerForm").style.display = "block";
+      clearStatus('login_status');
+    }
+
+    function showLogin() {
+      document.getElementById("registerForm").style.display = "none";
+      document.getElementById("otpForm").style.display = "none";
+      document.getElementById("loginForm").style.display = "block";
+      clearStatus('register_status');
+      // Ensure the timer is cleared if the user navigates away
+      if (resendTimer) clearInterval(resendTimer); 
+    }
+
+    function showOtpVerification() {
+        document.getElementById("loginForm").style.display = "none";
+        document.getElementById("registerForm").style.display = "none";
+        document.getElementById("otpForm").style.display = "block";
+        startResendTimer();
+        clearStatus('login_status');
+        clearStatus('register_status');
+    }
+
+    // --- Process Functions (Simulated Server Interaction) ---
+
+    // 1. Handle Registration - NOW CORRECTLY REDIRECTS TO LOGIN
+    function handleRegistration() {
+      const email = document.getElementById('reg_email').value;
+      const pass = document.getElementById('reg_password').value;
+      const confirmPass = document.getElementById('reg_confirm_password').value;
+
+      if (!email || !pass || pass !== confirmPass) {
+        setStatus('register_status', 'Please fill all fields and ensure passwords match.', 'error');
+        return;
+      }
+      
+      // **SIMULATED SERVER ACTION 1: Process Registration**
+      // In a real app, the server creates the user here.
+      
+      // 1. Clear status and redirect to login
+      clearStatus('register_status');
+      showLogin(); 
+
+      // 2. Display success message on the login form
+      setStatus('login_status', 'Registration complete. Please sign in with your new credentials.', 'success');
+    }
+    
+    // 2. Attempt Login - NOW TRIGGERS OTP SCREEN
+    function attemptLogin() {
+        const email = document.getElementById('login_email').value;
+        const password = document.getElementById('login_password').value;
+        
+        if (!email || !password) {
+            setStatus('login_status', 'Please enter your email and password.', 'error');
+            return;
+        }
+        clearStatus('login_status');
+
+        // **SIMULATED SERVER ACTION 2: Initial Login Check**
+        // Server checks credentials. If valid, server generates and sends OTP.
+        setStatus('login_status', `Credentials correct. Sending OTP to ${email} for 2SV...`, 'success');
+
+        // Redirect to OTP verification after a short delay
+        setTimeout(showOtpVerification, 1500);
+    }
+
+    // 3. Verify OTP
+    function verifyOtp() {
+        const otp = document.getElementById('otp_input').value;
+        
+        if (otp.length !== 6) {
+            setStatus('otp_status', 'OTP must be 6 digits.', 'error');
+            return;
+        }
+
+        // **SIMULATED SERVER ACTION 3: OTP Validation**
+        // Send the OTP to the server.
+        
+        if (otp === "123456") { // REPLACE with server-side validation
+            setStatus('otp_status', "OTP Verified! Redirecting to Admin Page.", 'success');
+            if (resendTimer) clearInterval(resendTimer); 
+            // Final successful redirect
+            setTimeout(() => window.location.href = "adminpage.html", 1000); 
+        } else {
+            setStatus('otp_status', "Invalid OTP. Please try again.", 'error');
+            document.getElementById('otp_input').value = ''; 
+        }
+    }
+
+    // 4. Resend OTP
+    function resendOtp() {
+        // **SIMULATED SERVER ACTION 4: Resend OTP**
+        setStatus('otp_status', "New OTP requested and sent to your email.", 'success');
+        document.getElementById('otp_input').value = ''; 
+        startResendTimer(); // Restart the countdown
+    }
+  </script>
+</body>
+</html>

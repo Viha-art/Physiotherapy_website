@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8" />
+ <meta name="viewport" content="width=device-width,initial-scale=1" />
+ <title>PhysioCare — Admin (Static)</title>
+ <style>
+ :root{
+ --bg-start:#e8f6ff;
+ --bg-end:#f8fbff;
+ --primary:#0f6fb2;
+ --nav:#162033;
+ --card-bg: #ffffff;
+ --muted:#6b7280;
+ --radius:12px;
+ --shadow: 0 8px 24px rgba(16,24,40,0.06);
+ }
+*{box-sizing:border-box}
+body{ 
+ margin:0; font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; 
+ min-height:100vh; 
+ background: linear-gradient(180deg,var(--bg-start),var(--bg-end)); 
+ display:flex; color:#0f1724; 
+ }
+.sidebar{ 
+ width:220px; background:var(--nav); color:#fff; padding:28px 20px; display:flex; flex-direction:column; gap:18px; 
+ }
+.brand{ font-weight:700; font-size:20px; letter-spacing:0.2px; margin-bottom:6px; }
+.nav-link{ color:rgba(255,255,255,0.95); text-decoration:none; padding:10px 12px; border-radius:8px; display:inline-block; font-size:15px; }
+.nav-link:hover{background: rgba(255,255,255,0.05);}
+.main{ flex:1; padding:28px; overflow:auto; }
+.header{ display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+.welcome{ font-size:20px; font-weight:600; color:#0f1724; }
+.logout-btn{ background:transparent; border:1px solid rgba(15,111,178,0.12); color:var(--primary); padding:8px 12px; border-radius:8px; cursor:pointer; }
+.grid{ display:grid; grid-template-columns: 420px 1fr; gap:22px; align-items:start; }
+.card{ background:var(--card-bg); border-radius:var(--radius); padding:20px; box-shadow: var(--shadow); transition: transform 0.2s; }
+.card:hover{ transform: translateY(-2px); }
+
+.card h3{margin:0 0 12px 0;font-size:18px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px; transition: color 0.2s;}
+input[type="text"], input[type="number"], input[type="tel"], textarea, select, input[type="date"] {
+   width:100%; padding:12px 14px; border:1px solid #e6edf3; border-radius:10px; font-size:14px; background:#fbfdff; outline:none; transition: all 0.25s ease; transform: scale(1); 
+}
+input::placeholder, textarea::placeholder { color:#bfc9d1; }
+textarea{min-height:100px; resize:vertical}
+
+/* Hover + Focus Effects */
+input:hover, textarea:hover, select:hover {
+  border-color: var(--primary);
+  background: #f0f8ff;
+  box-shadow: 0 0 8px rgba(15,111,178,0.25);
+  transform: scale(1.01);
+}
+input:focus, textarea:focus, select:focus {
+  border-color: var(--primary);
+  background: #ffffff;
+  box-shadow: 0 0 12px rgba(15,111,178,0.35);
+  transform: scale(1.02);
+}
+input:focus + label,
+textarea:focus + label,
+select:focus + label {
+  color: var(--primary);
+  font-weight:600;
+}
+
+.btn{ display:inline-block; padding:10px 14px; border-radius:10px; background:var(--primary); color:#fff; border:none; cursor:pointer; font-weight:600; margin-top:12px; transition: all 0.2s;}
+.btn:hover{ background:#09588d; transform: translateY(-2px); }
+
+.list-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+table{width:100%;border-collapse:collapse}
+thead th{ text-align:left; font-size:13px; color:var(--muted); padding:10px 8px; border-bottom:1px solid #eef3f7; }
+tbody td{padding:12px 8px;border-bottom:1px solid #f4f7fa;font-size:14px;color:#072034}
+.actions button{margin-right:8px;border:0;background:transparent;cursor:pointer;color:var(--primary)}
+.gender-options {display:flex;gap:20px;align-items:center;margin:6px 0 10px;}
+.gender-options input[type="radio"] {margin-right:6px;}
+
+/* Calendar Styling */
+#calendar {
+max-width: 100%;
+margin-top: 15px;
+border-radius: 14px;
+background: linear-gradient(180deg, #ffffff, #f8fbff);
+box-shadow: 0 6px 18px rgba(16,24,40,0.08);
+padding: 12px;
+}
+.fc .fc-toolbar-title {
+font-size: 20px;
+font-weight: 700;
+ color: var(--primary);
+}
+.fc .fc-button {
+ background: var(--primary) !important;
+ border: none !important;
+ border-radius: 8px !important;
+ font-size: 13px;
+ padding: 6px 12px;
+ box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+.fc .fc-button:hover { background: #09588d !important; }
+.fc .fc-daygrid-day-frame { border-radius: 10px; transition: background 0.2s; }
+.fc .fc-daygrid-day:hover { background: #f1f8ff; cursor: pointer; }
+.fc .fc-day-today { background: none !important; position: relative; }
+.fc .fc-day-today .fc-daygrid-day-number { background: var(--primary); color: #fff !important; border-radius: 50%; padding: 4px 8px; }
+.fc-event { background: var(--primary) !important; color: #fff !important; border: none !important; border-radius: 50px !important; padding: 3px 8px; font-size: 12px; font-weight: 500; margin: 2px 0; box-shadow: 0 2px 6px rgba(15,111,178,0.25); }
+.legend { margin-top: 14px; font-size: 13px; color: var(--muted); display: flex; gap: 20px; }
+.legend-item { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 6px; }
+.legend-item.booked { background: var(--primary); }
+.legend-item.available { background: #dbeeff; }
+h5{ margin:0; font-size:16px; font-weight:500; color:#0f1724; text-align: center;}
+h4{ margin:0; font-size:18px; font-weight:600; color:#0f1724; text-align: left;}
+
+@media (max-width:980px){ .grid{grid-template-columns:1fr; padding-bottom:60px} .sidebar{display:none} }
+ </style>
+
+<link href='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css' rel='stylesheet' />
+<script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js'></script>
+</head>
+<body>
+<aside class="sidebar" aria-label="sidebar">
+<div class="brand">PhysioCare</div>
+<nav>
+<a href="adminpage.html" class="nav-link">Home</a><br>
+<a href="#" class="nav-link">All Patient Details</a><br>
+<a href="manageAppointments.html" class="nav-link">Manage Appointments</a><br> 
+</nav>
+<div style="margin-top:auto; font-size:13px; opacity:0.9">Admin Panel</div>
+ </aside>
+
+ <main class="main">
+<div class="header">
+<div style="display:flex; align-items:center; gap:8px;">
+  <img src="images/logo.jpeg" alt="PhysioCare Logo" style="height:80px;width:80px;">
+</div>
+<div class="welcome">
+  <h3>DECCAN EDUCATION SOCIETY'S </h3>
+  <h4>FERGUSSON COLLEGE (AUTONOMOUS), PUNE 411004 </h4>
+  <h5> PHYSIOTHERAPY DEPARTMENT</h5>
+</div>
+<div>
+<span id="adminName" style="margin-right:12px;color:#1f2937;font-weight:600">Admin</span>
+<button class="logout-btn" onclick="window.location='login.html'">Logout</button>
+</div>
+</div>
+
+<section id="panel-dashboard" class="card" style="margin-bottom:18px">
+<h3>Welcome to PhysioCare!</h3>
+</section>
+
+<div class="grid">
+<div class="card" id="panel-add">
+<h3>Add New Patient</h3>
+<form id="patientForm" action="#" method="post">
+
+<label for="OPD_ID"><strong>OPD_ID</strong></label>
+<input id="OPD_ID" name="OPD_ID" type="text" placeholder="e.g. 12345" required>
+<span class="error" id="opdError" style="color:red;font-size:12px"></span>
+
+<label for="fullName"><strong>Full Name</strong></label>
+<input id="fullName" name="fullName" type="text" placeholder="e.g. John Doe" required>
+<span class="error" id="nameError" style="color:red;font-size:12px"></span>
+
+<label><strong>Gender</strong></label>
+<div class="gender-options">
+<input type="radio" id="male" name="gender" value="male" required>
+<label for="male">Male</label>
+
+<input type="radio" id="female" name="gender" value="female">
+<label for="female">Female</label>
+
+<input type="radio" id="other" name="gender" value="other">
+<label for="other">Other</label>
+</div>
+
+<label for="age"><strong>Age</strong></label>
+<input id="age" name="age" type="text"  placeholder="e.g. 45" maxlength="3" required>
+
+<label for="phone"><strong>Phone Number</strong></label>
+<input id="phone" name="phone" type="tel" placeholder="e.g. 987654321" maxlength="10" required>
+
+<label for="issue"><strong>Issue / Diagnosis</strong></label>
+<input id="issue" name="issue" type="text" placeholder="e.g. Lower back pain" required>
+
+<label for="therapist"><strong>Therapist</strong></label>
+<input id="therapist" name="therapist" type="text" placeholder="Enter therapist" required>
+<span class="error" id="therapistError" style="color:red;font-size:12px"></span>
+
+<label for="date"><strong>Select Date:</strong></label>
+<input type="date" id="date" name="date" required>
+
+<label for="time"><strong>Select Time:</strong></label>
+<select id="time" name="time" required>
+<option value="">--Select Time--</option>
+<option value="09:00">09:00 AM</option>
+<option value="10:00">10:00 AM</option>
+<option value="11:00">11:00 AM</option>
+<option value="12:00">12:00 PM</option>
+<option value="13:00">01:00 PM</option>
+<option value="14:00">02:00 PM</option>
+<option value="15:00">03:00 PM</option>
+<option value="16:00">04:00 PM</option>
+<option value="17:00">05:00 PM</option>
+</select>
+
+<label for="payment"><strong>Payment Method</strong></label>
+<select id="payment" name="payment" required>
+<option value="">--Select Payment Method--</option>
+<option value="full">Full Payment</option>
+<option value="subsidy">Subsidised Payment</option>
+<option value="free">Free</option>
+</select>
+
+<div id="paymentDetails" style="margin-top:12px; ">
+<label for="mode"><strong>Payment Mode</strong></label>
+<select id="mode" name="mode">
+<option value="">--Select Mode--</option>
+<option value="cash">Cash</option>
+<option value="upi">UPI</option>
+</select>
+
+<label for="amount" id="amountLabel"><strong>Amount Paid:</strong></label>
+<input id="amount" name="amount" type="number" placeholder="Enter amount" min="0">
+</div>
+
+<label for="notes"><strong>Notes (optional)</strong></label>
+<textarea id="notes" name="notes" placeholder="Short notes or plan"></textarea>
+
+<button class="btn" type="submit">Save Patient</button>
+ </form>
+</div>
+
+<div class="card" id="panel-list">
+<div class="list-header">
+<h3 style="margin:0">All Patients</h3>
+<div style="color:var(--muted); font-size:13px">Static preview</div>
+</div>
+<div style="overflow:auto;">
+<table aria-live="polite">
+<thead>
+<tr>
+<th>Name</th><th>Age</th><th>Issue</th><th>Therapist</th><th>Notes</th><th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>John Doe</td><td>45</td><td>Lower back pain</td><td>Dr. Aisha Sharma</td><td>Exercise plan started</td>
+<td class="actions"><button title="Edit">✏️</button><button title="Delete">🗑️</button></td>
+</tr>
+<tr>
+<td>Priya Singh</td><td>32</td><td>Post-op knee rehab</td><td>Mr. Rahul Verma</td><td>ROM improving</td>
+<td class="actions"><button title="Edit">✏️</button><button title="Delete">🗑️</button></td>
+</tr>
+<tr>
+<td>Shivanshi Patel</td><td>44</td><td>Post-op knee rehab</td><td>Mr. Rahul Verma</td><td>ROM improving</td>
+<td class="actions"><button title="Edit">✏️</button><button title="Delete">🗑️</button></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+
+<div class="card" style="margin-top:22px;">
+<h3>Appointment Calendar</h3>
+<div id="calendar"></div>
+<div class="legend">
+<span class="legend-item booked"></span> Booked Slot
+<span class="legend-item available"></span> Available
+</div>
+</div>
+</main>
+
+ <script>
+ // Get today's date in YYYY-MM-DD format for input 'min' attribute
+ const today = new Date().toISOString().split('T')[0];
+ document.getElementById('date').setAttribute('min', today);
+
+ // Payment logic
+ const paymentSelect = document.getElementById("payment");
+ const modeSelect = document.getElementById("mode");
+ const amountInput = document.getElementById("amount");
+ const patientForm = document.getElementById("patientForm"); 
+
+ paymentSelect.addEventListener("change", () => {
+     if (paymentSelect.value === "free") {
+         modeSelect.disabled = true;
+         amountInput.disabled = true;
+         modeSelect.value = "";
+         amountInput.value = "";
+     } else {
+         modeSelect.disabled = false;
+         amountInput.disabled = false;
+     }
+ });
+
+ // --- Real-time Validation ---
+ function validateInput(input, type, errorSpan) {
+     let value = input.value.trim();
+     let error = "";
+
+     if (type === "number") {
+         if (!/^\d*$/.test(value)) error = "OPD ID must be a number.";
+     } else if (type === "text") {
+         if (!/^[a-zA-Z\s]*$/.test(value)) error = "Only letters and spaces allowed.";
+     }
+
+     errorSpan.textContent = error;
+     input.style.borderColor = error ? "red" : "#e6edf3"; // red border if error
+     return !error;
+ }
+
+ // Get inputs and error spans
+ const opdInput = document.getElementById("OPD_ID");
+ const nameInput = document.getElementById("fullName");
+ const therapistInput = document.getElementById("therapist");
+
+ const opdError = document.getElementById("opdError");
+ const nameError = document.getElementById("nameError");
+ const therapistError = document.getElementById("therapistError");
+
+ // Event listeners for real-time validation
+ opdInput.addEventListener("input", () => validateInput(opdInput, "number", opdError));
+ nameInput.addEventListener("input", () => validateInput(nameInput, "text", nameError));
+ therapistInput.addEventListener("input", () => validateInput(therapistInput, "text", therapistError));
+
+ // Form submission
+ patientForm.addEventListener("submit", function(event) {
+     let valid = true;
+     valid &= validateInput(opdInput, "number", opdError);
+     valid &= validateInput(nameInput, "text", nameError);
+     valid &= validateInput(therapistInput, "text", therapistError);
+
+     // Check date
+     const selectedDate = document.getElementById('date').value;
+     const todayDate = new Date(); todayDate.setHours(0,0,0,0);
+     const appointmentDate = new Date(selectedDate); appointmentDate.setHours(0,0,0,0);
+     if (appointmentDate < todayDate) {
+         alert("Appointment date cannot be in the past.");
+         valid = false;
+     }
+
+     if (!valid) {
+         event.preventDefault();
+     } else {
+         alert("✅ Patient data saved successfully! Appointment booked.");
+         patientForm.reset();
+         opdInput.style.borderColor = "#e6edf3";
+         nameInput.style.borderColor = "#e6edf3";
+         therapistInput.style.borderColor = "#e6edf3";
+
+         if (paymentSelect.value === "free") {
+             modeSelect.disabled = true;
+             amountInput.disabled = true;
+         }
+     }
+ });
+
+ // --- FullCalendar ---
+document.addEventListener('DOMContentLoaded', function() {
+ var calendarEl = document.getElementById('calendar');
+ var calendar = new FullCalendar.Calendar(calendarEl, {
+     initialView: 'dayGridMonth',
+     selectable: true,
+     events: [
+         { title: 'John Doe - 10:00 AM', start: '2025-09-25' },
+         { title: 'Priya Singh - 03:00 PM', start: '2025-09-26' },
+         { title: 'Shivanshi Patel - 01:00 PM', start: '2025-10-10' }
+     ],
+     dateClick: function(info) {
+         document.getElementById('date').value = info.dateStr;
+     }
+ });
+ calendar.render();
+});
+</script>
+
+</body>
+</html>

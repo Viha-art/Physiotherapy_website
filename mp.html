@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhysioTrack Admin Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background-color: #f4f7fa;
+      color: #333;
+    }
+
+    header {
+      background-color: #ffffff;
+      padding: 20px 30px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 24px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .container {
+      display: flex;
+    }
+
+    .sidebar {
+      width: 250px;
+      background-color: #1e293b;
+      color: #fff;
+      height: 100vh;
+      padding: 30px 20px;
+    }
+
+    .sidebar h2 {
+      font-size: 20px;
+      margin-bottom: 30px;
+    }
+
+    .sidebar nav a {
+      display: block;
+      margin: 10px 0;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .main {
+      flex: 1;
+      padding: 30px;
+    }
+
+    .card {
+      background-color: #fff;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.07);
+      margin-bottom: 20px;
+    }
+
+    .card h3 {
+      margin-bottom: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+    }
+
+    button {
+      background-color: #0f766e;
+      color: white;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button:hover {
+      background-color: #115e59;
+    }
+
+    .filter {
+      margin-top: 10px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>PhysioTrack Admin</h1>
+    <div>Welcome, Admin</div>
+  </header>
+
+  <div class="container">
+    <aside class="sidebar">
+      <h2>Dashboard</h2>
+      <nav>
+        <a href="#">Patients</a>
+        <a href="#">Assign Therapist</a>
+        <a href="#">Daily Logs</a>
+        <a href="#">Logout</a>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <div class="card">
+        <h3>Add New Patient</h3>
+        <form>
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" placeholder="e.g. John Doe" />
+          </div>
+          <div class="form-group">
+            <label>Age</label>
+            <input type="number" placeholder="e.g. 45" />
+          </div>
+          <div class="form-group">
+            <label>Issue</label>
+            <input type="text" placeholder="e.g. Lower back pain" />
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select>
+              <option>Select Category</option>
+              <option>Neuro</option>
+              <option>Cardio</option>
+              <option>CVRS</option>
+              <option>Ortho</option>
+              <option>Sports Injury</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Therapist</label>
+            <select>
+              <option>Select Therapist</option>
+              <option>Dr. R. Sharma</option>
+              <option>Dr. A. Joshi</option>
+            </select>
+          </div>
+          <button type="submit">Save Patient</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Filter by Category</h3>
+        <div class="filter">
+          <label for="categoryFilter">Choose:</label>
+          <select id="categoryFilter" onchange="filterPatientsByCategory()">
+            <option value="All">All</option>
+            <option value="Neuro">Neuro</option>
+            <option value="Cardio">Cardio</option>
+            <option value="CVRS">CVRS</option>
+            <option value="Ortho">Ortho</option>
+            <option value="Sports Injury">Sports Injury</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Today's Assigned Patients</h3>
+        <ul id="patientList">
+          <li data-category="Neuro">John Doe - Dr. A. Joshi (Neuro)</li>
+          <li data-category="Cardio">Priya Sinha - Dr. R. Sharma (Cardio)</li>
+          <li data-category="CVRS">Ravi Mehta - Dr. A. Joshi (CVRS)</li>
+        </ul>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function filterPatientsByCategory() {
+      const selected = document.getElementById("categoryFilter").value;
+      const patients = document.querySelectorAll("#patientList li");
+      patients.forEach(li => {
+        if (selected === "All" || li.dataset.category === selected) {
+          li.style.display = "list-item";
+        } else {
+          li.style.display = "none";
+        }
+      });
+    }
+  </script>
+</body>
+</html>

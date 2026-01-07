@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Manage Appointments — PhysioCare Admin</title>
+  <style>
+    /* --- PhysioCare Admin CSS --- */
+    :root{
+      --bg-start:#e8f6ff;
+      --bg-end:#f8fbff;
+      --primary:#0f6fb2;
+      --nav:#162033;
+      --card-bg: #ffffff;
+      --muted:#6b7280;
+      --radius:12px;
+      --shadow: 0 8px 24px rgba(16,24,40,0.06);
+    }
+    *{box-sizing:border-box}
+    body{ margin:0; font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; min-height:100vh; background: linear-gradient(180deg,var(--bg-start),var(--bg-end)); display:flex; color:#0f1724; }
+    .sidebar{ width:220px; background:var(--nav); color:#fff; padding:28px 20px; display:flex; flex-direction:column; gap:18px; }
+    .brand{ font-weight:700; font-size:20px; letter-spacing:0.2px; margin-bottom:6px; }
+    .nav-link{ color:rgba(255,255,255,0.95); text-decoration:none; padding:10px 12px; border-radius:8px; display:inline-block; font-size:15px; }
+    .nav-link:hover{background: rgba(255,255,255,0.05);}
+    .main{ flex:1; padding:28px; overflow:auto; }
+    .header{ display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+    .welcome{ font-size:20px; font-weight:600; color:#0f1724; }
+    .logout-btn{ background:transparent; border:1px solid rgba(15,111,178,0.12); color:var(--primary); padding:8px 12px; border-radius:8px; cursor:pointer; }
+    .card{ background:var(--card-bg); border-radius:var(--radius); padding:20px; box-shadow: var(--shadow); margin-bottom:20px; }
+    h2{ margin:0 0 18px 0; font-size:20px; }
+    input, select{ width:100%; padding:12px 14px; border:1px solid #e6edf3; border-radius:10px; font-size:14px; background:#fbfdff; outline:none; margin-bottom:12px; }
+    table{width:100%; border-collapse:collapse; border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); background:var(--card-bg);}
+    thead th{ text-align:left; font-size:13px; color:var(--muted); padding:10px 8px; border-bottom:1px solid #eef3f7; }
+    tbody td{ padding:12px 8px; border-bottom:1px solid #f4f7fa; font-size:14px; color:#072034; }
+    .actions button{ margin-right:8px; border:none; padding:6px 10px; border-radius:8px; cursor:pointer; font-size:14px; }
+    .reschedule-btn{ background:var(--primary); color:#fff; }
+    .cancel-btn{ background:#f87171; color:#fff; }
+    #rescheduleModal{ display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); justify-content:center; align-items:center; }
+    .modal-content{ background:var(--card-bg); padding:20px; border-radius:var(--radius); width:320px; box-shadow: var(--shadow); }
+    .modal-content h3{ margin-top:0; font-size:18px; }
+    .modal-content button{ padding:10px 14px; border:none; border-radius:10px; cursor:pointer; font-weight:600; margin-top:12px; }
+    .modal-content button:first-of-type{ background:var(--primary); color:#fff; margin-right:10px; }
+    @media (max-width:980px){ .main{ padding:14px; } .sidebar{display:none;} table, thead, tbody, th, td, tr{ display:block; } tbody td{ padding:10px 0; border-bottom:1px solid #eef3f7;} }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">PhysioCare</div>
+    <nav>
+      <a href="adminpage.html" class="nav-link">Home</a>
+      <a href="addPatient.html" class="nav-link">All Patient Details </a>
+      <a href="manageAppointments.html" class="nav-link">Manage Appointments</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <h2>Manage Appointments</h2>
+
+    <!-- Search -->
+    <input type="text" id="search" placeholder="Search by Name or OPD_ID">
+
+    <!-- Appointments Table -->
+    <table id="appointmentsTable">
+      <thead>
+        <tr>
+          <th>OPD_ID</th>
+          <th>Name</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Therapist</th>
+          <th>Payment</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr data-opd="12345">
+          <td>12345</td><td>John Doe</td><td>2025-09-25</td><td>11:00</td><td>Dr. Aisha Sharma</td><td>Full</td>
+          <td class="actions">
+            <button class="reschedule-btn">Reschedule</button>
+            <button class="cancel-btn">Cancel</button>
+          </td>
+        </tr>
+        <tr data-opd="54321">
+          <td>54321</td><td>Priya Singh</td><td>2025-09-27</td><td>10:00</td><td>Mr. Rahul Verma</td><td>Subsidised</td>
+          <td class="actions">
+            <button class="reschedule-btn">Reschedule</button>
+            <button class="cancel-btn">Cancel</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+
+  <!-- Reschedule Modal -->
+  <div id="rescheduleModal">
+    <div class="modal-content">
+      <h3>Reschedule Appointment</h3>
+      <label for="newDate">Select New Date:</label>
+      <input type="date" id="newDate" required>
+      <label for="newTime">Select New Time:</label>
+      <select id="newTime" required>
+        <option value="">--Select Time--</option>
+        <option value="09:00">09:00 AM</option>
+        <option value="10:00">10:00 AM</option>
+        <option value="11:00">11:00 AM</option>
+        <option value="12:00">12:00 PM</option>
+        <option value="13:00">01:00 PM</option>
+        <option value="14:00">02:00 PM</option>
+        <option value="15:00">03:00 PM</option>
+        <option value="16:00">04:00 PM</option>
+        <option value="17:00">05:00 PM</option>
+      </select>
+      <button id="saveReschedule">Save</button>
+      <button onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+
+<script>
+  const searchInput = document.getElementById("search");
+  const table = document.getElementById("appointmentsTable").getElementsByTagName("tbody")[0];
+
+  // Filter table as admin types
+  searchInput.addEventListener("input", function() {
+    const filter = this.value.toLowerCase();
+    Array.from(table.rows).forEach(row => {
+      const name = row.cells[1].innerText.toLowerCase();
+      const opd = row.cells[0].innerText.toLowerCase();
+      row.style.display = (name.includes(filter) || opd.includes(filter)) ? "" : "none";
+    });
+  });
+
+  // Modal logic
+  let selectedRow = null;
+  const modal = document.getElementById("rescheduleModal");
+  const newDate = document.getElementById("newDate");
+  const newTime = document.getElementById("newTime");
+
+  // Set min date = today
+  const today = new Date().toISOString().split("T")[0];
+  newDate.setAttribute("min", today);
+
+  // Open modal
+  document.querySelectorAll(".reschedule-btn").forEach(btn => {
+    btn.addEventListener("click", function() {
+      selectedRow = this.closest("tr");
+      newDate.value = selectedRow.cells[2].innerText; 
+      newTime.value = selectedRow.cells[3].innerText; 
+      modal.style.display = "flex";
+    });
+  });
+
+  // Close modal
+  function closeModal() {
+    modal.style.display = "none";
+  }
+
+  // Save reschedule
+  document.getElementById("saveReschedule").addEventListener("click", () => {
+    if (!newDate.value) { alert("Please select a new date"); return; }
+    if (!newTime.value) { alert("Please select a new time"); return; }
+    selectedRow.cells[2].innerText = newDate.value;
+    selectedRow.cells[3].innerText = newTime.value;
+    alert("Appointment rescheduled successfully!");
+    closeModal();
+  });
+
+  // Cancel appointment
+  document.querySelectorAll(".cancel-btn").forEach(btn => {
+    btn.addEventListener("click", function() {
+      const row = this.closest("tr");
+      const name = row.cells[1].innerText;
+      if (confirm(`Are you sure you want to cancel ${name}'s appointment?`)) {
+        row.remove();
+        alert("Appointment cancelled!");
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
